@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture: duplicated tags</title>
+
+  <!-- GTM container #1 -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];j=d.createElement(s);j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i;})(window,document,'script','dataLayer','GTM-AAA1111');</script>
+
+  <!-- GTM container #2 (leftover from an old agency) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];j=d.createElement(s);j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i;})(window,document,'script','dataLayer','GTM-BBB2222');</script>
+
+  <!-- gtag loader included twice -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DUP999888"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DUP999888"></script>
+
+  <!-- GA4 configured twice: once here... -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DUP999888');
+  </script>
+
+  <!-- ...and again in a second snippet pasted by someone else -->
+  <script>
+    gtag('config', 'G-DUP999888');
+  </script>
+
+  <!-- Two different Meta pixels -->
+  <script>
+    fbq('init', '111111111111111');
+    fbq('track', 'PageView');
+  </script>
+  <script>
+    fbq('init', '222222222222222');
+    fbq('track', 'PageView');
+  </script>
+
+  <!-- Legacy UA never removed -->
+  <script>
+    ga('create', 'UA-12345678-1', 'auto');
+    ga('send', 'pageview');
+  </script>
+</head>
+<body>
+  <h1>Duplicated tags fixture</h1>
+</body>
+</html>

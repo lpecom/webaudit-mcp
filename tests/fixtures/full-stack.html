@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture: GA4 + GTM + Meta Pixel + friends</title>
+
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-ABC1234');</script>
+  <!-- End Google Tag Manager -->
+
+  <!-- GA4 via gtag.js -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST12345"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' });
+    gtag('config', 'G-TEST12345');
+    gtag('config', 'AW-987654321');
+  </script>
+
+  <!-- Meta Pixel -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '123456789012345');
+    fbq('track', 'PageView');
+  </script>
+
+  <!-- LinkedIn Insight -->
+  <script type="text/javascript">
+    _linkedin_partner_id = "7654321";
+    window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+  </script>
+  <script type="text/javascript" src="https://snap.licdn.com/li.lms-analytics/insight.min.js" async></script>
+
+  <!-- Hotjar -->
+  <script>
+    (function(h,o,t,j,a,r){
+      h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+      h._hjSettings={hjid:1122334,hjsv:6};
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  </script>
+
+  <!-- Microsoft Clarity -->
+  <script src="https://www.clarity.ms/tag/abcd1234ef"></script>
+
+  <!-- TikTok -->
+  <script>
+    !function (w, d, t) { w.TiktokAnalyticsObject=t; var ttq=w[t]=w[t]||[];
+    ttq.load('C0FFEE12345BEEF'); ttq.page(); }(window, document, 'ttq');
+  </script>
+
+  <!-- Cookiebot CMP -->
+  <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="00000000-0000-0000-0000-000000000000" async></script>
+
+  <link rel="stylesheet" href="/assets/main.css">
+  <link rel="preload" as="font" href="/assets/font.woff2" crossorigin>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-ABC1234"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=123456789012345&ev=PageView&noscript=1"/></noscript>
+
+  <h1>Fixture page</h1>
+  <img src="/images/hero.jpg" alt="hero">
+  <img src="https://cdn.thirdparty.example/banner.png" alt="banner">
+  <script src="https://cdn.thirdparty.example/widget.js"></script>
+  <iframe src="https://videos.example.com/embed/1"></iframe>
+</body>
+</html>
