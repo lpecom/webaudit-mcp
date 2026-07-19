@@ -1,6 +1,6 @@
 /**
  * Integration tests: a real MCP client calls the real server over an
- * in-memory transport. Network and DNS are mocked — nothing leaves the process.
+ * in-memory transport. Network and DNS are mocked; nothing leaves the process.
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

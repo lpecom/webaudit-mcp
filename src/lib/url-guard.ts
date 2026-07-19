@@ -46,7 +46,7 @@ export function isPrivateAddress(address: string): boolean {
   }
   if (version === 6) {
     const lower = address.toLowerCase();
-    // IPv4-mapped (::ffff:10.0.0.1) — validate the embedded IPv4
+    // IPv4-mapped (::ffff:10.0.0.1): validate the embedded IPv4
     const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
     if (mapped) return isPrivateAddress(mapped[1]!);
     // Same, but hex-normalized by the URL parser (::ffff:a00:1 === ::ffff:10.0.0.1)
@@ -64,7 +64,7 @@ export function isPrivateAddress(address: string): boolean {
     if (lower.startsWith("ff")) return true; // multicast
     return false;
   }
-  // Not a recognizable IP literal — caller decides (treated as hostname)
+  // Not a recognizable IP literal; caller decides (treated as hostname)
   return false;
 }
 
@@ -83,21 +83,21 @@ export function assertSafeUrl(rawUrl: string): URL {
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new UrlGuardError(
-      `Unsupported scheme "${url.protocol}" — only http:// and https:// URLs are audited.`
+      `Unsupported scheme "${url.protocol}". Only http:// and https:// URLs are audited.`
     );
   }
   const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (BLOCKED_HOSTNAMES.has(hostname)) {
-    throw new UrlGuardError(`Refusing to fetch "${hostname}" — local targets are blocked (SSRF protection).`);
+    throw new UrlGuardError(`Refusing to fetch "${hostname}": local targets are blocked (SSRF protection).`);
   }
   if (BLOCKED_HOSTNAME_SUFFIXES.some((s) => hostname.endsWith(s))) {
     throw new UrlGuardError(
-      `Refusing to fetch "${hostname}" — internal-network hostnames are blocked (SSRF protection).`
+      `Refusing to fetch "${hostname}": internal-network hostnames are blocked (SSRF protection).`
     );
   }
   if (isIP(hostname) && isPrivateAddress(hostname)) {
     throw new UrlGuardError(
-      `Refusing to fetch "${hostname}" — private/loopback/link-local addresses are blocked (SSRF protection).`
+      `Refusing to fetch "${hostname}": private/loopback/link-local addresses are blocked (SSRF protection).`
     );
   }
   return url;
@@ -116,7 +116,7 @@ export async function assertResolvesPublic(url: URL): Promise<void> {
     addresses = await dns.lookup(hostname, { all: true, verbatim: true });
   } catch {
     throw new UrlGuardError(
-      `DNS lookup failed for "${hostname}". Check the domain spelling — the host does not resolve.`
+      `DNS lookup failed for "${hostname}". Check the domain spelling; the host does not resolve.`
     );
   }
   if (addresses.length === 0) {
@@ -125,7 +125,7 @@ export async function assertResolvesPublic(url: URL): Promise<void> {
   for (const { address } of addresses) {
     if (isPrivateAddress(address)) {
       throw new UrlGuardError(
-        `Refusing to fetch "${hostname}" — it resolves to a private address (${address}), which is blocked (SSRF protection).`
+        `Refusing to fetch "${hostname}": it resolves to a private address (${address}), which is blocked (SSRF protection).`
       );
     }
   }

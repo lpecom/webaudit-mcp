@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * webaudit-mcp — MCP server entry point (stdio transport).
+ * webaudit-mcp: MCP server entry point (stdio transport).
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";

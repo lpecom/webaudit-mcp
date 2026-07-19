@@ -63,7 +63,7 @@ function renderTracking(report: TrackingReport, url: string): string {
   lines.push("|---|---|---|---|");
   for (const f of report.findings) {
     const evidence = f.evidence.length > 90 ? f.evidence.slice(0, 90) + "…" : f.evidence;
-    lines.push(`| ${f.vendorName} | ${f.id ?? "—"} | ${f.location} | \`${evidence.replace(/\|/g, "\\|")}\` |`);
+    lines.push(`| ${f.vendorName} | ${f.id ?? "n/a"} | ${f.location} | \`${evidence.replace(/\|/g, "\\|")}\` |`);
   }
 
   lines.push("", "## Distinct IDs");
@@ -113,7 +113,7 @@ function renderHeaders(checks: HeaderCheck[], url: string, status: number): stri
   lines.push("| Check | Grade | Value | Note |");
   lines.push("|---|---|---|---|");
   for (const c of checks) {
-    const value = c.value ? `\`${c.value.replace(/\|/g, "\\|")}\`` : "—";
+    const value = c.value ? `\`${c.value.replace(/\|/g, "\\|")}\`` : "n/a";
     lines.push(`| ${c.name} | ${gradeIcon(c.grade)} | ${value} | ${c.note} |`);
   }
   lines.push("", "_Grades are informational statements about header presence, not a security score._");
@@ -148,14 +148,14 @@ function renderPageWeight(report: PageWeightReport, url: string): string {
   const failed = report.resources.filter((r) => r.error && !r.error.includes("cap reached"));
   if (failed.length > 0) {
     lines.push("", "## Resources that could not be measured");
-    for (const r of failed.slice(0, 8)) lines.push(`- ${r.url} — ${r.error}`);
+    for (const r of failed.slice(0, 8)) lines.push(`- ${r.url}: ${r.error}`);
   }
 
   lines.push(
     "",
     "_Sizes are transfer sizes as served to this client (after content-encoding). " +
       "Third-party = different registrable domain than the page (heuristic). " +
-      "Resources loaded dynamically by JavaScript are not visible to this static scan — " +
+      "Resources loaded dynamically by JavaScript are not visible to this static scan; " +
       "use measure_performance for the browser-observed totals._"
   );
   return lines.join("\n");
@@ -163,7 +163,7 @@ function renderPageWeight(report: PageWeightReport, url: string): string {
 
 function renderPerformance(m: LabMetrics): string {
   const lines: string[] = [`# Lab performance metrics for ${m.finalUrl}`, ""];
-  lines.push("**LAB DATA** — one headless-Chromium load from this machine. Not field data (no CrUX/RUM), no INP.");
+  lines.push("**LAB DATA**: one headless-Chromium load from this machine. Not field data (no CrUX/RUM), no INP.");
   lines.push("");
   lines.push("| Metric | Value |");
   lines.push("|---|---|");
@@ -195,7 +195,7 @@ function renderPerformance(m: LabMetrics): string {
 }
 
 function renderTrackingSummary(report: TrackingReport, issues: DuplicateIssue[], url: string): string {
-  const lines: string[] = [`# Tracking setup summary — ${url}`, ""];
+  const lines: string[] = [`# Tracking setup summary for ${url}`, ""];
 
   const vendors = [...report.idsByVendor.keys()];
   const noIdVendors = [...new Set(report.findings.filter((f) => !f.id).map((f) => f.vendor))].filter(
@@ -213,24 +213,24 @@ function renderTrackingSummary(report: TrackingReport, issues: DuplicateIssue[],
 
   lines.push("## What is installed");
   for (const [vendor, ids] of report.idsByVendor) {
-    lines.push(`- **${vendorName(vendor)}** — ${ids.length === 1 ? `ID ${ids[0]}` : `IDs ${ids.join(", ")}`}`);
+    lines.push(`- **${vendorName(vendor)}**: ${ids.length === 1 ? `ID ${ids[0]}` : `IDs ${ids.join(", ")}`}`);
   }
   for (const vendor of noIdVendors) {
-    lines.push(`- **${vendorName(vendor)}** — loader present, no ID extractable from the HTML`);
+    lines.push(`- **${vendorName(vendor)}**: loader present, no ID extractable from the HTML`);
   }
 
   lines.push("", "## What this means for media buying");
   const has = (v: string) => report.idsByVendor.has(v as never) || noIdVendors.includes(v as never);
   if (has("gtm")) {
-    lines.push("- Tags are (at least partly) managed through Google Tag Manager — changes go through the container, not the site code.");
+    lines.push("- Tags are (at least partly) managed through Google Tag Manager, so changes go through the container, not the site code.");
   }
   if (has("ga4")) lines.push("- GA4 is measuring the site; conversion imports to Google Ads are possible.");
   if (!has("ga4") && !has("gtm")) {
-    lines.push("- No Google measurement found — Google Ads conversion tracking would need to be set up before spending.");
+    lines.push("- No Google measurement found. Google Ads conversion tracking would need to be set up before spending.");
   }
-  if (has("meta_pixel")) lines.push("- Meta Pixel present — Meta campaigns can optimize on site events.");
+  if (has("meta_pixel")) lines.push("- Meta Pixel present, so Meta campaigns can optimize on site events.");
   if (has("server_side")) {
-    lines.push("- Signs of server-side/first-party tagging — more resilient to ad blockers, but harder to debug from the browser.");
+    lines.push("- Signs of server-side/first-party tagging: more resilient to ad blockers, but harder to debug from the browser.");
   }
 
   lines.push("", "## Consent");
@@ -252,7 +252,7 @@ function renderTrackingSummary(report: TrackingReport, issues: DuplicateIssue[],
 
   lines.push(
     "",
-    "_Static HTML scan only — runtime-injected tags are invisible here. " +
+    "_Static HTML scan only; runtime-injected tags are invisible here. " +
       "Cross-check with GA4 DebugView / Meta Pixel Helper before big spend decisions._"
   );
   return lines.join("\n");
@@ -362,7 +362,7 @@ export function registerTools(server: McpServer): void {
       title: "Measure lab performance",
       description:
         "Load the page in headless Chromium (Playwright) and capture lab metrics: TTFB, FCP, LCP, CLS, load times, " +
-        "request count and transfer sizes. Clearly labeled lab data — not field data. Requires the Playwright Chromium " +
+        "request count and transfer sizes. Clearly labeled lab data, not field data. Requires the Playwright Chromium " +
         "browser; returns the install command if missing.",
       inputSchema: urlInput,
     },
@@ -401,7 +401,7 @@ export function registerTools(server: McpServer): void {
       title: "Check response headers",
       description:
         "Inspect the page's HTTP response headers: caching policy, compression, HSTS, CSP, clickjacking protection, " +
-        "referrer policy, CDN presence. Informational grades with explanations — no synthetic scores.",
+        "referrer policy, CDN presence. Informational grades with explanations, no synthetic scores.",
       inputSchema: urlInput,
     },
     async ({ url }) => {

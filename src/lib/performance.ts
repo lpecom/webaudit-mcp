@@ -1,7 +1,7 @@
 /**
  * Lab performance metrics via Playwright + Chromium.
  *
- * These are LAB numbers from one load on this machine — useful for spotting
+ * These are LAB numbers from one load on this machine, useful for spotting
  * regressions and gross problems, not a substitute for field data (CrUX/RUM).
  * Playwright is a devDependency; when the browser is missing the tool returns
  * the exact install command instead of crashing.

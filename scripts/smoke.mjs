@@ -4,7 +4,7 @@
  *
  *   node scripts/smoke.mjs [url]
  *
- * Not part of the vitest suite — this intentionally hits the internet.
+ * Not part of the vitest suite; this intentionally hits the internet.
  */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";

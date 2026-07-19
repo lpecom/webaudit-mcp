@@ -83,7 +83,7 @@ async function readCapped(
 
 /**
  * Fetch a URL with SSRF guards, timeout, redirect re-validation, and a byte cap.
- * Throws UrlGuardError or FetchError with actionable messages — callers convert
+ * Throws UrlGuardError or FetchError with actionable messages; callers convert
  * these into structured MCP tool errors.
  */
 export async function safeFetch(rawUrl: string, options: SafeFetchOptions = {}): Promise<SafeFetchResult> {
@@ -144,7 +144,7 @@ export async function safeFetch(rawUrl: string, options: SafeFetchOptions = {}):
         res.body?.cancel().catch(() => {});
         throw new FetchError(
           `${currentUrl} returned "${contentType || "unknown"}" instead of an HTML page. ` +
-            `This tool audits HTML documents — check that the URL points at a web page, not a file or API.`
+            `This tool audits HTML documents; check that the URL points at a web page, not a file or API.`
         );
       }
 

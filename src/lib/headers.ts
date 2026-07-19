@@ -1,7 +1,7 @@
 /**
  * Response-header hygiene checks.
  *
- * Every check is informational — "present / missing / weak" with a short
+ * Every check is informational: "present / missing / weak" with a short
  * explanation. No synthetic scores; the grades are statements of fact.
  */
 
@@ -33,7 +33,7 @@ export function checkHeaders(headers: Headers, finalUrl: string): HeaderCheck[] 
       name: "Cache-Control",
       grade: "info",
       value: cacheControl,
-      note: "no-store disables caching entirely — valid for personalized pages, wasteful for static content.",
+      note: "no-store disables caching entirely: valid for personalized pages, wasteful for static content.",
     });
   } else {
     checks.push({ name: "Cache-Control", grade: "good", value: cacheControl, note: "Caching policy declared." });
@@ -53,7 +53,7 @@ export function checkHeaders(headers: Headers, finalUrl: string): HeaderCheck[] 
           name: "Validators (ETag / Last-Modified)",
           grade: "missing",
           value: null,
-          note: "No validators — every revalidation is a full re-download.",
+          note: "No validators, so every revalidation is a full re-download.",
         }
   );
 
@@ -104,7 +104,7 @@ export function checkHeaders(headers: Headers, finalUrl: string): HeaderCheck[] 
       name: "HTTPS",
       grade: "warn",
       value: null,
-      note: "Final URL is plain HTTP — HSTS and modern protocol features do not apply.",
+      note: "Final URL is plain HTTP, so HSTS and modern protocol features do not apply.",
     });
   }
 
@@ -122,7 +122,7 @@ export function checkHeaders(headers: Headers, finalUrl: string): HeaderCheck[] 
           name: "Content-Security-Policy",
           grade: "missing",
           value: null,
-          note: "No CSP — script injection has free rein if any XSS exists. Also relevant for tag governance.",
+          note: "No CSP: script injection has free rein if any XSS exists. Also relevant for tag governance.",
         }
   );
 

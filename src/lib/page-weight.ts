@@ -97,7 +97,7 @@ async function measureResource(res: Omit<ResourceInfo, "bytes">): Promise<Resour
     if (head.status < 400 && len && Number.isFinite(Number(len))) {
       return { ...res, bytes: Number(len) };
     }
-    // HEAD unsupported or no content-length — GET with cap
+    // HEAD unsupported or no content-length: GET with cap
     const get = await safeFetch(res.url, { timeoutMs: RESOURCE_TIMEOUT_MS, maxBytes: RESOURCE_MAX_BYTES });
     if (get.status >= 400) {
       return { ...res, bytes: null, error: `HTTP ${get.status}` };

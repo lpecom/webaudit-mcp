@@ -14,7 +14,7 @@ describe("assertSafeUrl", () => {
 
   it("rejects non-http(s) schemes", () => {
     for (const bad of ["ftp://example.com", "file:///etc/passwd", "gopher://x", "javascript:alert(1)"]) {
-      expect(() => assertSafeUrl(bad), bad).toThrowError(/only http:\/\/ and https:\/\//);
+      expect(() => assertSafeUrl(bad), bad).toThrowError(/only http:\/\/ and https:\/\//i);
     }
   });
 

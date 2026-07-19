@@ -3,7 +3,7 @@
  *
  * Scans the raw HTML document (inline scripts, script src URLs, noscript
  * iframes, img pixels) for well-known analytics and advertising tags.
- * No JavaScript is executed — tags injected at runtime by a tag manager
+ * No JavaScript is executed; tags injected at runtime by a tag manager
  * are out of scope and reported as such.
  */
 import { parse, type HTMLElement } from "node-html-parser";
@@ -134,7 +134,7 @@ function detectServerSide(report: TrackingReport, src: string): void {
       addFinding(report, "server_side", null, "external script src", src);
     }
   } catch {
-    /* relative or malformed src — ignore */
+    /* relative or malformed src, ignore */
   }
 }
 
@@ -178,7 +178,7 @@ export function detectTracking(html: string): TrackingReport {
       addFinding(report, vendor, m[1] ?? null, "inline script", snippet(inlineText, m.index));
     }
   }
-  // Meta pixel loader without fbq('init') — flag the loader itself
+  // Meta pixel loader without fbq('init'): flag the loader itself
   if (/fbevents\.js/.test(inlineText) && !report.findings.some((f) => f.vendor === "meta_pixel")) {
     addFinding(report, "meta_pixel", null, "inline script", "fbevents.js loader (no fbq('init', ...) found)");
   }
@@ -238,7 +238,7 @@ export function findDuplicates(report: TrackingReport): DuplicateIssue[] {
 
   // Same ID *initialized* multiple times. GTM is excluded here: its inline
   // pattern matches ID mentions (which legitimately repeat in config JSON),
-  // not initializations — duplicate GTM is caught by the container check below.
+  // not initializations; duplicate GTM is caught by the container check below.
   const seen = new Map<string, TagFinding[]>();
   for (const f of report.findings) {
     if (!f.id || f.vendor === "gtm") continue;
@@ -317,7 +317,7 @@ export function findDuplicates(report: TrackingReport): DuplicateIssue[] {
       detail:
         `GA4 (${ga4Ids.join(", ")}) is loaded directly in the HTML while GTM (${gtmIds.join(", ")}) is also present. ` +
         "If the GTM container also has a GA4 configuration tag, every event fires twice. " +
-        "This static scan cannot see inside the container — verify in GTM or with GA4 DebugView.",
+        "This static scan cannot see inside the container; verify in GTM or with GA4 DebugView.",
     });
   }
 
