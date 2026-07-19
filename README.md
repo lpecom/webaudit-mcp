@@ -37,7 +37,7 @@ are blocked (SSRF protection).
 
 That last call is deliberate: point any tool at a broken, private, or non-HTML URL and you get a structured, actionable error — never a crash or a hang.
 
-## Quick start (under 60 seconds)
+## Quickstart (under 60 seconds)
 
 ```bash
 git clone <this-repo> webaudit-mcp
