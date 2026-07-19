@@ -20,7 +20,7 @@ Error: Refusing to fetch "localhost": local targets are blocked (SSRF protection
 Requires Node 20 or newer. From a clean clone:
 
 ```bash
-git clone <this-repo> webaudit-mcp
+git clone https://github.com/lpecom/webaudit-mcp.git webaudit-mcp
 cd webaudit-mcp
 npm install
 npm run build   # compiles TypeScript into dist/
