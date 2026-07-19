@@ -1,0 +1,45 @@
+{
+  "name": "webaudit-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that audits web pages for tracking tags, duplicate pixels, performance, page weight, and header hygiene",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lucas Piffer",
+  "bin": {
+    "webaudit-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "smoke": "npm run build && node scripts/smoke.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "web-performance",
+    "tracking",
+    "analytics",
+    "ga4",
+    "gtm",
+    "audit"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "node-html-parser": "^9.0.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "playwright": "^1.61.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
