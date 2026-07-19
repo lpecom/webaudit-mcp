@@ -1,12 +1,41 @@
 # webaudit-mcp
 
-**An MCP server that audits any public web page for tracking tags, duplicate pixels, page weight, header hygiene, and lab performance — from inside Claude Code or Claude Desktop.**
+**MCP server that audits any public web page for tracking tags, duplicate pixels, page weight, header hygiene, and lab performance — from inside Claude Code or Claude Desktop.**
 
-Ask your AI assistant *"audit example.com"* and get a report a developer **and** a media buyer can act on: which analytics/pixel IDs are installed and where, whether anything double-fires, what the page weighs, how the response headers look, and lab Core Web Vitals from a real headless Chromium load.
+Real session, captured 2026-07-19 (`npm run smoke -- https://web.dev`):
 
-## Why it exists
+```
+# tools/list -> audit_page, detect_tracking_tags, find_duplicate_tags,
+#               measure_performance, analyze_page_weight, check_headers, tracking_summary
 
-Broken tracking silently burns ad budgets: duplicate GA4 configs double every metric, leftover GTM containers re-fire conversions, and nobody notices until the numbers stop making sense. Meanwhile the tools to check this are spread across browser extensions, PageSpeed, and manual view-source archaeology. This server puts the whole check behind one conversational interface, built the way an MCP server should be: strict input validation, SSRF-guarded fetching, structured errors instead of crashes, and honest labels on every number (lab vs field, measured vs estimated).
+=== tracking_summary(https://web.dev) ===
+
+# Tracking setup summary — https://web.dev/
+
+## What is installed
+- **Google Tag Manager** — ID GTM-MZWCJPP
+
+## What this means for media buying
+- Tags are (at least partly) managed through Google Tag Manager — changes go through
+  the container, not the site code.
+
+## Consent
+- **No consent management detected.** If tags fire for EU visitors before consent, the
+  data is legally risky and Consent Mode modeling is unavailable.
+
+## Issues to raise
+- No duplicate tags or double-fire patterns found in the static scan.
+
+_Static HTML scan only — runtime-injected tags are invisible here. Cross-check with
+GA4 DebugView / Meta Pixel Helper before big spend decisions._
+
+=== audit_page(http://169.254.169.254/latest/meta-data/) ===
+
+Error: Refusing to fetch "169.254.169.254" — private/loopback/link-local addresses
+are blocked (SSRF protection).
+```
+
+That last call is deliberate: point any tool at a broken, private, or non-HTML URL and you get a structured, actionable error — never a crash or a hang.
 
 ## Quick start (under 60 seconds)
 
@@ -46,6 +75,12 @@ npx playwright install chromium
 
 No API keys, no environment variables, no configuration files.
 
+## Why I built this
+
+I have spent years on both sides of this problem: running Google Ads, Meta, and Taboola campaigns, and building the tracking under them myself — GA4, GTM, server-side events. Broken tracking silently burns ad budgets: a duplicate GA4 config doubles every metric, a leftover GTM container re-fires conversions, and nobody notices until the numbers stop making sense. The tools to check for it are scattered across browser extensions, PageSpeed, and manual view-source archaeology.
+
+This server puts the whole check behind one conversational interface, built the way I think an MCP server should be: strict input validation, SSRF-guarded fetching, structured errors instead of crashes, and honest labels on every number (lab vs field, measured vs estimated). The report is written for a developer **and** a media buyer: which analytics/pixel IDs are installed and where, whether anything double-fires, what the page weighs, and how the response headers look.
+
 ## Tools
 
 | Tool | What it does |
@@ -58,35 +93,9 @@ No API keys, no environment variables, no configuration files.
 | `check_headers` | Caching, compression, HSTS, CSP, clickjacking, referrer policy — informational grades with explanations, no synthetic scores. |
 | `tracking_summary` | Plain-language briefing on the tracking setup, written for a media buyer: what is installed, what it means for campaigns, consent posture, issues to raise. |
 
-## Example session (real captured output)
-
-Captured 2026-07-19 by driving the built server over stdio with an MCP client (`npm run smoke -- https://web.dev`):
+## Example: lab performance (same captured session)
 
 ```
-# tools/list -> audit_page, detect_tracking_tags, find_duplicate_tags,
-#               measure_performance, analyze_page_weight, check_headers, tracking_summary
-
-=== tracking_summary(https://web.dev) ===
-
-# Tracking setup summary — https://web.dev/
-
-## What is installed
-- **Google Tag Manager** — ID GTM-MZWCJPP
-
-## What this means for media buying
-- Tags are (at least partly) managed through Google Tag Manager — changes go through
-  the container, not the site code.
-
-## Consent
-- **No consent management detected.** If tags fire for EU visitors before consent, the
-  data is legally risky and Consent Mode modeling is unavailable.
-
-## Issues to raise
-- No duplicate tags or double-fire patterns found in the static scan.
-
-_Static HTML scan only — runtime-injected tags are invisible here. Cross-check with
-GA4 DebugView / Meta Pixel Helper before big spend decisions._
-
 === measure_performance(https://web.dev) ===
 
 # Lab performance metrics for https://web.dev/
@@ -95,25 +104,18 @@ GA4 DebugView / Meta Pixel Helper before big spend decisions._
 
 | Metric | Value |
 |---|---|
-| TTFB (time to first byte) | 424 ms |
-| FCP (first contentful paint) | 656 ms |
-| LCP (largest contentful paint) | 920 ms |
+| TTFB (time to first byte) | 378 ms |
+| FCP (first contentful paint) | 632 ms |
+| LCP (largest contentful paint) | 892 ms |
 | CLS (cumulative layout shift) | 0.088 |
-| DOMContentLoaded | 649 ms |
-| Load event | 1.72 s |
-| Requests | 61 |
+| DOMContentLoaded | 626 ms |
+| Load event | 1.43 s |
+| Requests | 60 |
 | Transferred (compressed) | 152.9 KB |
 | Decoded (uncompressed) | 318.0 KB |
-
-=== audit_page(http://169.254.169.254/latest/meta-data/) ===
-
-Error: Refusing to fetch "169.254.169.254" — private/loopback/link-local addresses
-are blocked (SSRF protection).
 ```
 
-That last call is deliberate: point any tool at a broken, private, or non-HTML URL and you get a structured, actionable error — never a crash or a hang.
-
-## Engineering notes
+## Design decisions
 
 - **SSRF hygiene** — http/https only; `localhost`, `.local`/`.internal` hostnames, and private/loopback/link-local/CGNAT IP ranges (v4 and v6, including IPv4-mapped forms) are refused. Hostnames are DNS-resolved before fetching so a public name pointing at `192.168.x.x` is also refused. Redirects are followed manually (max 5) and every hop is re-validated.
 - **Bounded everything** — 15 s request timeout, 5 MiB response cap, 30-resource measurement cap with concurrency limit 6, content-type enforcement for HTML tools.
@@ -122,7 +124,7 @@ That last call is deliberate: point any tool at a broken, private, or non-HTML U
 
 Built with the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) (`McpServer` + `registerTool`, zod input schemas, stdio transport). Developed with Claude Code.
 
-## Limitations (honest ones)
+## Limitations
 
 - **Static scan** — `detect_tracking_tags`, `find_duplicate_tags`, and `tracking_summary` read the served HTML only. Tags injected at runtime by GTM, a CMP after consent, or client-side routing are invisible to them. The reports say so explicitly.
 - **Lab data, not field data** — `measure_performance` is one headless load from your machine: no INP (needs real interaction), no CrUX percentiles, and numbers vary run to run. Treat it as a smoke check, not a Core Web Vitals verdict.
